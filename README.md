@@ -1,20 +1,25 @@
-# toolshop-playwright
+# Toolshop | Checkout regression suite
 
-Playwright UI and API tests for cart totals and quantity changes.
+[![Playwright](https://github.com/Darlin12/toolshop-playwright/actions/workflows/tests.yml/badge.svg)](https://github.com/Darlin12/toolshop-playwright/actions/workflows/tests.yml)
 
-## Scenario
+Nine scenarios exercise [Toolshop](https://practicesoftwaretesting.com/) and its [API](https://api.practicesoftwaretesting.com/api/documentation). Four browser scenarios run in two viewports, yielding 13 executions with the five API checks.
 
-The [Toolshop API](https://api.practicesoftwaretesting.com/api/documentation) supplies an available product and its unit price. Chromium opens the matching product on [Toolshop](https://practicesoftwaretesting.com/), adds two units, then changes the quantity to three at checkout. The test calculates totals in integer cents and verifies the cart again after a reload.
+| Spec | Risk covered |
+| --- | --- |
+| tests/ui/catalog.spec.js | Search opens the correct detail page and reset restores an empty search |
+| tests/ui/checkout.spec.js | Quantity changes survive reload, totals match catalog prices and guests reach sign-in |
+| tests/api/catalog.spec.js | Detail and list prices agree, unknown products return an empty result |
+| tests/api/cart.spec.js | Line identity, separate products and rejected writes |
 
-The test uses an isolated guest session. It creates no customer accounts and places no orders. A catalog reset during the run can invalidate the selected product ID.
+## Design
 
-## CI coverage
+Follow the checkout spec into fixtures/shop.js. ShopClient selects in-stock items at runtime. ProductPage and CheckoutPage handle interaction while the spec computes the expected total independently in cents. CatalogPage opens the collapsed filters on mobile. Each cart test creates a fresh guest cart. No orders are placed.
 
-GitHub-hosted browsers encounter a Cloudflare verification page on the storefront. CI runs the cart API scenario only. It creates a guest cart and checks the saved product, quantity and price. Run npm test locally for both browser and API coverage.
+Set BASE_URL and API_URL together for another deployment. A demo catalog reset can invalidate product IDs. A missing quantity currently returns 404 instead of a field validation error. The regression test records that behavior and verifies the cart stays empty.
 
 ## Run locally
 
-Use Node.js 22 and npm.
+Use Node.js 22 and npm. Run from the repository root.
 
 ```sh
 npm ci
@@ -23,5 +28,14 @@ npm test
 npm run report
 ```
 
-GitHub Actions runs the suite on pushes, pull requests and manual dispatch. Download the playwright-report artifact from the run and open index.html to inspect individual assertions. Reports expire after seven days.
+| Command | Scope |
+| --- | --- |
+| npm run test:smoke | Critical paths tagged @smoke |
+| npm run test:api | HTTP checks without a browser |
+| npm run test:ui | Desktop Chromium |
+| npm run test:mobile | Pixel 7 emulation in Chromium |
+| npx playwright test --last-failed | Reproduce failures from the last run |
 
+## CI and diagnostics
+
+CI runs all five API checks. The public storefront presents Cloudflare verification to hosted browsers, so run browser checks locally with npm test. GitHub Actions runs on pushes, pull requests and manual dispatch. Open the workflow run and download playwright-report within seven days. Extract the archive and run `npx playwright show-report path/to/extracted-folder`. Failed tests retain traces and browser failures include screenshots. One worker limits traffic to the shared demo. No automatic retries mask failures.

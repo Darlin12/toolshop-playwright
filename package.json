@@ -2,9 +2,13 @@
   "name": "toolshop-playwright",
   "version": "1.0.0",
   "private": true,
-  "description": "Playwright UI and API tests for cart totals and quantity changes",
+  "description": "Toolshop catalog, cart and checkout regression tests with Playwright",
   "scripts": {
     "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=chromium",
+    "test:mobile": "playwright test --project=mobile",
+    "test:smoke": "playwright test --grep @smoke",
     "report": "playwright show-report"
   },
   "devDependencies": {
