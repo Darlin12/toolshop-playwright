@@ -8,6 +8,10 @@ The [Toolshop API](https://api.practicesoftwaretesting.com/api/documentation) su
 
 The test uses an isolated guest session. It creates no customer accounts and places no orders. A catalog reset during the run can invalidate the selected product ID.
 
+## CI coverage
+
+GitHub-hosted browsers encounter a Cloudflare verification page on the storefront. CI runs the cart API scenario only. It creates a guest cart and checks the saved product, quantity and price. Run npm test locally for both browser and API coverage.
+
 ## Run locally
 
 Use Node.js 22 and npm.
