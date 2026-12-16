@@ -1,0 +1,13 @@
+{
+  "name": "toolshop-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright UI and API tests for cart totals and quantity changes",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
