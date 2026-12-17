@@ -1,3 +1,4 @@
+const { cartItem } = require('../data/products');
 const { expect } = require('@playwright/test');
 
 class ShopClient {
@@ -5,10 +6,23 @@ class ShopClient {
     this.request = request;
   }
 
-  async read(path) {
-    const response = await this.request.get(path);
+  async read(path, params) {
+    const response = await this.request.get(path, { params });
     expect(response.status(), path).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
     return response.json();
+  }
+
+  products(params) {
+    return this.read('/products', params);
+  }
+
+  setQuantity(id, product, quantity) {
+    return this.request.put('/carts/' + id + '/product/quantity', { data: cartItem(product, quantity) });
+  }
+
+  remove(id, product) {
+    return this.request.delete('/carts/' + id + '/product/' + product.id);
   }
 
   async availableProducts() {
@@ -27,7 +41,7 @@ class ShopClient {
   }
 
   add(id, product, quantity) {
-    return this.request.post('/carts/' + id, { data: { product_id: product.id, quantity } });
+    return this.request.post('/carts/' + id, { data: cartItem(product, quantity) });
   }
 
   async lines(id) {
